@@ -1,0 +1,33 @@
+name: DevSecOps Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Install dependencies
+      run: |
+        cd app
+        npm install
+
+    - name: SonarQube Scan
+      run: echo "Run SonarQube scan here"
+
+    - name: Build Docker Image
+      run: docker build -t myapp:latest .
+
+    - name: Login to JFrog
+      run: echo "${{ secrets.JFROG_PASSWORD }}" | docker login myjfrog.io -u ${{ secrets.JFROG_USER }} --password-stdin
+
+    - name: Tag Image
+      run: docker tag myapp:latest myjfrog.io/myrepo/myapp:latest
+
+    - name: Push to JFrog
+      run: docker push myjfrog.io/myrepo/myapp:latest
