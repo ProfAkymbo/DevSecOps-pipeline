@@ -9,4 +9,4 @@ This project demonstrates a simple DevSecOps pipeline using:
 
 ## Run locally
 docker build -t myapp .
-docker run -p 3000:3000 myapp
+docker run -d -p 3000:3000 myapp

@@ -1,0 +1,24 @@
+services:
+  node-app:
+    build:
+      context: ./app
+    container_name: node-app
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  java-app:
+    build:
+      context: ./java-app
+    container_name: java-app
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

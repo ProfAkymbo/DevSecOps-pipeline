@@ -1,0 +1,54 @@
+name: Simple EC2 Deployment
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to EC2 via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            # 1. Update system packages
+            sudo apt-get update -y
+
+            # 2. Install Git if missing
+            if ! command -v git &> /dev/null; then
+              sudo apt-get install git -y
+            fi
+
+            # 3. Install Docker if missing
+            if ! command -v docker &> /dev/null; then
+              sudo apt-get install docker.io -y
+              sudo systemctl start docker
+              sudo systemctl enable docker
+              sudo usermod -aG docker $USER
+            fi
+
+            # 4. Install Docker Compose if missing
+            if ! command -v docker-compose &> /dev/null; then
+              sudo curl -L "https://github.com(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+              sudo chmod +x /usr/local/bin/docker-compose
+            fi
+
+            # 5. Clone or Update the Repository
+            PROJECT_DIR="DevSecOps-pipeline"
+            if [ -d "$PROJECT_DIR" ]; then
+              cd "$PROJECT_DIR"
+              git reset --hard HEAD
+              git pull origin main
+            else
+              git clone https://github.com
+              cd "$PROJECT_DIR"
+            fi
+
+            # 6. Deploy Portfolio and Java Apps
+            docker-compose down
+            docker-compose up -d --build
