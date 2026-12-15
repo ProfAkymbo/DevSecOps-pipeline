@@ -28,9 +28,9 @@ jobs:
           scan-ref: '.'
           format: 'table'
 
-  # 2. SAST - Check your code
+  # 2. SAST - Check code
   sast-scan:
-    name: SAST - Check My Code
+    name: SAST - Check Code
     runs-on: ubuntu-latest
     permissions:
       security-events: write
@@ -78,7 +78,7 @@ jobs:
       - name: Check WAR file
         run: ls -lh target/kitchensink.war
 
-      # Use your Dockerfile - Tomcat 9, port 8050
+      # Use the Dockerfile - Tomcat 9, port 8050
       - name: Build Docker Image
         run: docker build -t kitchensink-app .
 
